@@ -1,8 +1,9 @@
-name: Install Aura Handout Maker from ZIP
+name: Install Aura Handout Maker source
 
 on:
   push:
     paths:
+      - "aura-runtime.tar.gz"
       - "Aura-Handout-Maker-AutoStart.zip"
   workflow_dispatch:
 
@@ -15,30 +16,32 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
-      - name: Extract the project into the repository root
+      - name: Extract project source
         shell: bash
         run: |
           set -euo pipefail
-          ARCHIVE="Aura-Handout-Maker-AutoStart.zip"
-          if [[ ! -f "$ARCHIVE" ]]; then
-            echo "Upload $ARCHIVE to the repository root first."
+          if [[ -f "aura-runtime.tar.gz" ]]; then
+            tar -xzf aura-runtime.tar.gz
+            rm aura-runtime.tar.gz
+          elif [[ -f "Aura-Handout-Maker-AutoStart.zip" ]]; then
+            mkdir -p /tmp/aura-unpacked
+            python3 -m zipfile -e "Aura-Handout-Maker-AutoStart.zip" /tmp/aura-unpacked
+            PROJECT_ROOT="$(find /tmp/aura-unpacked -type f -path '*/.devcontainer/devcontainer.json' -print -quit | sed 's|/.devcontainer/devcontainer.json$||')"
+            if [[ -z "$PROJECT_ROOT" ]]; then
+              echo "Could not find the Codespaces configuration inside the ZIP." >&2
+              exit 1
+            fi
+            cp -a "$PROJECT_ROOT/." .
+            rm -rf /tmp/aura-unpacked "Aura-Handout-Maker-AutoStart.zip"
+          else
+            echo "No supported Aura archive found at the repository root." >&2
             exit 1
           fi
 
-          mkdir -p /tmp/aura-unpacked
-          python3 -m zipfile -e "$ARCHIVE" /tmp/aura-unpacked
-
-          PROJECT_ROOT="$(find /tmp/aura-unpacked -type f -path '*/.devcontainer/devcontainer.json' -print -quit | sed 's|/.devcontainer/devcontainer.json$||')"
-          if [[ -z "$PROJECT_ROOT" ]]; then
-            echo "Could not find .devcontainer/devcontainer.json inside the ZIP."
-            exit 1
-          fi
-
-          cp -a "$PROJECT_ROOT/." .
-          rm -rf /tmp/aura-unpacked "$ARCHIVE"
-
-      - name: Commit extracted project files
+      - name: Commit the extracted project files
         shell: bash
         run: |
           set -euo pipefail
@@ -48,6 +51,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "No extracted file changes to commit."
           else
-            git commit -m "Install Aura Handout Maker project"
+            git commit -m "Install Aura Handout Maker source"
             git push
           fi
