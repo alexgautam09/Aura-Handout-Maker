@@ -1,0 +1,53 @@
+name: Install Aura Handout Maker from ZIP
+
+on:
+  push:
+    paths:
+      - "Aura-Handout-Maker-AutoStart.zip"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  unpack-project:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Extract the project into the repository root
+        shell: bash
+        run: |
+          set -euo pipefail
+          ARCHIVE="Aura-Handout-Maker-AutoStart.zip"
+          if [[ ! -f "$ARCHIVE" ]]; then
+            echo "Upload $ARCHIVE to the repository root first."
+            exit 1
+          fi
+
+          mkdir -p /tmp/aura-unpacked
+          python3 -m zipfile -e "$ARCHIVE" /tmp/aura-unpacked
+
+          PROJECT_ROOT="$(find /tmp/aura-unpacked -type f -path '*/.devcontainer/devcontainer.json' -print -quit | sed 's|/.devcontainer/devcontainer.json$||')"
+          if [[ -z "$PROJECT_ROOT" ]]; then
+            echo "Could not find .devcontainer/devcontainer.json inside the ZIP."
+            exit 1
+          fi
+
+          cp -a "$PROJECT_ROOT/." .
+          rm -rf /tmp/aura-unpacked "$ARCHIVE"
+
+      - name: Commit extracted project files
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No extracted file changes to commit."
+          else
+            git commit -m "Install Aura Handout Maker project"
+            git push
+          fi
