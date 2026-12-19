@@ -1,0 +1,90 @@
+\documentclass[11pt,a4paper]{scrartcl}
+\usepackage[sexy]{evan}
+
+\title{Number Theory}
+\author{Author Name}
+\date{}
+\ihead{\footnotesize\textbf{\theauthor}}
+\cfoot{}\ofoot{\pagemark}
+
+\begin{document}
+\maketitle
+
+\section{Divisibility}
+
+\begin{theorem}[Euclid]
+  \label{thm:primes}
+  There are infinitely many primes.
+\end{theorem}
+
+\begin{proof}
+  Suppose the only primes are $p_1,\ldots,p_n$.
+  Consider the integer
+  \[
+    N = p_1 p_2 \cdots p_n + 1.
+  \]
+  Dividing $N$ by any $p_i$ leaves remainder $1$.
+  Yet $N>1$ has a prime divisor, so our list
+  cannot be complete.
+\end{proof}
+
+\begin{example}
+  Starting with the primes $2$, $3$, and $5$,
+  we obtain
+  \[
+    2 \cdot 3 \cdot 5 + 1 = 31,
+  \]
+  a prime outside the original list.
+\end{example}
+
+\begin{remark}
+  The argument in \Cref{thm:primes} only needs
+  a new prime divisor. The number $N$ itself
+  may be composite.
+\end{remark}
+
+\subsection{Practice}
+\begin{exercise}
+  Factor $2\cdot3\cdot5\cdot7\cdot11\cdot13+1$.
+  Which prime divisors are new?
+\end{exercise}
+
+\newpage
+\section{Congruences}
+
+\begin{definition}
+  For integers $a,b$ and a positive integer $m$,
+  write $a\equiv b\pmod m$ if $m$ divides $a-b$.
+\end{definition}
+
+\begin{lemma}
+  \label{lem:squares}
+  Every square is congruent to $0$ or $1$
+  modulo $4$.
+\end{lemma}
+
+\begin{proof}
+  Write an even integer as $2k$ and an odd
+  integer as $2k+1$. Their squares are
+  \begin{align*}
+    (2k)^2   &= 4k^2, \\
+    (2k+1)^2 &= 4k(k+1)+1.
+  \end{align*}
+  The remainders follow immediately.
+\end{proof}
+
+\subsection{Sums of squares}
+\begin{problem}
+  Can $4n+3$ be a sum of two integer squares?
+\end{problem}
+
+\begin{soln}
+  By \Cref{lem:squares}, the possible sums
+  of residues are $0+0$, $0+1$, and $1+1$.
+  None gives $3$ modulo $4$.
+\end{soln}
+
+\begin{exercise}
+  Find all possible square residues modulo $8$.
+\end{exercise}
+\end{document}

@@ -1,0 +1,14 @@
+work/
+output/
+attachments/
+references/*.pdf
+.venv/
+__pycache__/
+*.pyc
+*.sqlite3*
+frontend/node_modules/
+*.log
+*.aux
+*.fls
+*.fdb_latexmk
+*.synctex.gz

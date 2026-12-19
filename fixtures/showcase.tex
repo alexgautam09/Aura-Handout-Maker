@@ -1,0 +1,127 @@
+\documentclass[11pt,a4paper]{scrartcl}
+\usepackage[sexy]{evan}
+\title{Counting in Two Directions}
+\author{Author Name}
+\date{}
+\ihead{\footnotesize\textbf{\theauthor}}
+\cfoot{}\ofoot{\pagemark}
+
+\begin{document}
+\maketitle
+
+\section{Triangular numbers}
+Counting the same set in two ways can turn a picture into a proof.
+Start with one dot, add a row of two, then a row of three, and continue.
+
+\begin{definition}
+  The $n$th \vocab{triangular number} is $T_n=\sum_{k=1}^n k$ for $n\ge 1$.
+  We set $T_0=0$.
+\end{definition}
+
+\begin{theorem}[Pairing rows]\label{thm:pair}
+  For each positive integer $n$, we have $\displaystyle T_n=\frac{n(n+1)}2$.
+\end{theorem}
+
+\begin{proof}
+  Write the same sum in both directions. The $k$th summands add to $n+1$.
+  \begin{align*}
+    T_n &= 1+2+\dots+(n-1)+n,\\
+    T_n &= n+(n-1)+\dots+2+1.
+  \end{align*}
+  Adding the rows gives $2T_n=n(n+1)$. Divide by two.
+\end{proof}
+
+\subsection{A rectangular array}
+The five rows below show the pairing for $n=5$. Each row has six dots.
+Read the blue dots from top to bottom and the orange dots in reverse.
+\begin{center}
+\begin{tikzpicture}[x=6mm,y=6mm]
+  \foreach \r in {1,...,5} {
+    \foreach \c in {1,...,6} {
+      \ifnum\c>\r \fill[RawSienna] (\c,-\r) circle (2.3pt);
+      \else \fill[MidnightBlue] (\c,-\r) circle (2.3pt); \fi
+    }
+  }
+  \draw[thin,gray] (.65,-.65) rectangle (6.35,-5.35);
+  \node[right] at (6.5,-3) {$5$ rows};
+  \node[below] at (3.5,-5.35) {$6$ columns};
+\end{tikzpicture}
+\end{center}
+
+\begin{example}\label{ex:seats}
+  A hall has twelve rows of seats. The first row has one seat and each
+  successive row has one more. How many seats are there in all?
+\end{example}
+\noindent\textbf{\color{green!40!black}Walkthrough.}
+Imagine a second hall with its rows in reverse order.
+\begin{walk}
+  \item How many seats are in each pair of rows?
+  \item Count all the seats in both halls. How many belong to one hall?
+\end{walk}
+
+\newpage
+\section{From triangles to squares}
+
+\begin{lemma}[Consecutive triangles]\label{lem:square}
+  If $n\ge 1$, then $T_{n-1}+T_n=n^2$.
+\end{lemma}
+\begin{proof}
+  By \Cref{thm:pair}, the sum is
+  \begin{equation}\label{eq:sq}
+    T_{n-1}+T_n=\frac{(n-1)n+n(n+1)}2=n^2. \qedhere
+  \end{equation}
+\end{proof}
+
+Here is a geometric reading of \eqref{eq:sq}. Separate a square array
+along a diagonal. Assign the diagonal itself to the blue triangle.
+\begin{center}
+\begin{asy}
+size(4.1cm);
+pen ocean = rgb(0.03,0.37,0.56);
+pen rust = rgb(0.62,0.25,0.07);
+fill(box((0,0),(5,5)),ocean+opacity(0.06));
+fill((0,0)--(0,5)--(5,5)--cycle,rust+opacity(0.10));
+draw(box((0,0),(5,5)),gray+0.5);
+draw((0,0)--(5,5),dashed+ocean+0.5);
+for(int i=0; i<5; ++i)
+  for(int j=0; j<5; ++j)
+    dot((i+0.5,j+0.5), (i>=j ? ocean : rust)+4);
+label("$T_4$",(0,3.5),W,rust);
+label("$T_5$",(5,1.5),E,ocean);
+\end{asy}
+\end{center}
+
+\begin{claim*}
+  The diagonal contributes exactly $n$ dots.
+\end{claim*}
+\begin{proof}
+  In each row precisely one dot lies on the diagonal.
+\end{proof}
+
+\begin{proposition}\label{prop:odd}
+  The sum of the first $n$ positive odd integers is $n^2$.
+\end{proposition}
+\begin{proof}
+  By \Cref{lem:square}, $n^2=T_n+T_{n-1}=2T_n-n$.
+  This equals $\sum_{k=1}^n(2k-1)$.
+\end{proof}
+\begin{remark*}
+  The same identity comes from adding a border of $2n-1$ dots
+  to a square with side length $n-1$. Count the corner once.
+\end{remark*}
+
+\subsection{Practice}
+\begin{exercise}
+  Use \Cref{prop:odd} to evaluate $21+23+\cdots+39$.
+\end{exercise}
+\begin{problem}
+  For which positive integers $n$ is $T_n$ even? Consider $n$ modulo $4$.
+\end{problem}
+
+\section{Solutions to the walkthroughs}
+\subsection{Solution \ref{ex:seats}}
+\begin{soln}
+  Each pair has $13$ seats. The two halls have $12\cdot13=156$ seats
+  between them, so the original hall has $78$ seats.
+\end{soln}
+\end{document}
