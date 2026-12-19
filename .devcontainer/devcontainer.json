@@ -4,8 +4,8 @@
     "dockerfile": "Dockerfile"
   },
   "postCreateCommand": "bash .devcontainer/codespaces-setup.sh",
+  "waitFor": "postCreateCommand",
   "postStartCommand": "bash scripts/codespaces-start.sh",
-  "postAttachCommand": "bash scripts/codespaces-start.sh",
   "remoteUser": "texlive",
   "forwardPorts": [8000],
   "portsAttributes": {
